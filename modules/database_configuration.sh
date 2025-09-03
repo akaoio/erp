@@ -56,12 +56,16 @@ test_mariadb_connection() {
 create_erpnext_database() {
     echo "=== Creating ERPNext Database and User ==="
     
-    # Generate database credentials
-    db_name="_${SITE_NAME}_db"
-    # Clean up database name (remove dots, special chars)
+    # Generate database credentials with cleaner names
+    # Extract main name from site (remove domain extension)
+    site_clean=$(echo "$SITE_NAME" | sed 's/\.[a-z]*\.[a-z]*$//' | sed 's/\..*$//')
+    
+    # Create clean database name
+    db_name="${site_clean}_db"
     db_name=$(echo "$db_name" | sed 's/[^a-zA-Z0-9_]/_/g' | sed 's/__*/_/g' | cut -c1-64)
     
-    db_user="_${SITE_NAME}_user"
+    # Create clean user name  
+    db_user="${site_clean}_user"
     db_user=$(echo "$db_user" | sed 's/[^a-zA-Z0-9_]/_/g' | sed 's/__*/_/g' | cut -c1-32)
     
     # Generate random password for database user
@@ -80,7 +84,8 @@ create_erpnext_database() {
     # Create database and user
     mysql_commands="
 CREATE DATABASE IF NOT EXISTS \`$db_name\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-CREATE USER IF NOT EXISTS '$db_user'@'localhost' IDENTIFIED BY '$db_password';
+DROP USER IF EXISTS '$db_user'@'localhost';
+CREATE USER '$db_user'@'localhost' IDENTIFIED BY '$db_password';
 GRANT ALL PRIVILEGES ON \`$db_name\`.* TO '$db_user'@'localhost';
 FLUSH PRIVILEGES;
 SELECT 'Database and user created successfully' as Result;
@@ -117,9 +122,34 @@ EOF
     fi
 }
 
+# Function to ensure MySQL log directory exists
+ensure_mysql_log_directory() {
+    echo "=== Ensuring MySQL Log Directory Exists ==="
+    
+    # Create log directory if it doesn't exist
+    if [ ! -d "/var/log/mysql" ]; then
+        echo "Creating MySQL log directory..."
+        mkdir -p /var/log/mysql
+        chown mysql:mysql /var/log/mysql
+        chmod 750 /var/log/mysql
+        echo "✓ MySQL log directory created"
+    else
+        echo "✓ MySQL log directory already exists"
+    fi
+    
+    # Ensure proper ownership and permissions
+    chown mysql:mysql /var/log/mysql 2>/dev/null || true
+    chmod 750 /var/log/mysql 2>/dev/null || true
+    
+    return 0
+}
+
 # Function to optimize MariaDB for ERPNext
 optimize_mariadb_for_erpnext() {
     echo "=== Optimizing MariaDB for ERPNext ==="
+    
+    # Ensure log directory exists before configuring logging
+    ensure_mysql_log_directory
     
     config_file="/etc/mysql/mariadb.conf.d/50-server.cnf"
     
@@ -342,11 +372,63 @@ display_database_info() {
     echo ""
 }
 
+# Function to ensure MariaDB service is running
+ensure_mariadb_running() {
+    echo "=== Ensuring MariaDB Service is Running ==="
+    
+    # Check if MariaDB is installed
+    if ! command -v mysql >/dev/null 2>&1; then
+        echo "Error: MariaDB/MySQL is not installed"
+        return 1
+    fi
+    
+    # Create log directory first
+    ensure_mysql_log_directory
+    
+    # Start MariaDB if not running
+    if ! systemctl is-active --quiet mariadb; then
+        echo "Starting MariaDB service..."
+        if systemctl start mariadb; then
+            echo "✓ MariaDB service started"
+        else
+            echo "Error: Failed to start MariaDB service"
+            echo "Checking service status..."
+            systemctl status mariadb --no-pager -l
+            return 1
+        fi
+    else
+        echo "✓ MariaDB service is already running"
+    fi
+    
+    # Wait for MariaDB to be ready
+    echo "Waiting for MariaDB to be ready..."
+    max_wait=30
+    wait_time=0
+    while [ $wait_time -lt $max_wait ]; do
+        if mysqladmin ping --silent 2>/dev/null; then
+            echo "✓ MariaDB is ready"
+            return 0
+        fi
+        sleep 1
+        wait_time=$((wait_time + 1))
+    done
+    
+    echo "Error: MariaDB did not become ready within ${max_wait} seconds"
+    return 1
+}
+
 # Main function to run database configuration
 run_database_configuration() {
     echo "=== Starting Database Configuration ==="
     
     failed_steps=0
+    
+    # Ensure MariaDB is running first
+    if ! ensure_mariadb_running; then
+        echo "Error: MariaDB service setup failed"
+        return 1
+    fi
+    echo ""
     
     # Run mysql_secure_installation
     if ! run_mysql_secure_installation; then

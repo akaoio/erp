@@ -1,6 +1,6 @@
-# ERPNext Cross-Platform Installer
+# Frappe Cross-Platform Installer
 
-A modular, cross-platform installation script for ERPNext that supports Ubuntu, Debian, Raspberry Pi OS, and Armbian systems. Optimized for ARM64 devices like the Orange Pi 5 Plus.
+A modular, cross-platform installation script for Frappe Framework that supports Ubuntu, Debian, Raspberry Pi OS, and Armbian systems. Optimized for ARM64 devices like the Orange Pi 5 Plus.
 
 ## Features
 
@@ -48,7 +48,7 @@ A modular, cross-platform installation script for ERPNext that supports Ubuntu, 
 
 2. **Run the installer:**
    ```bash
-   sudo ./install_erpnext.sh
+   sudo ./install_frappe.sh
    ```
 
 3. **Choose installation type:**
@@ -97,25 +97,25 @@ The installer is divided into modular components:
 
 ### Basic Installation
 ```bash
-sudo ./install_erpnext.sh
+sudo ./install_frappe.sh
 # Choose option 1 for full installation
 ```
 
 ### Custom Installation
 ```bash
-sudo ./install_erpnext.sh
+sudo ./install_frappe.sh
 # Choose option 2 and select specific components
 ```
 
 ### Resume Failed Installation
 ```bash
-sudo ./install_erpnext.sh
+sudo ./install_frappe.sh
 # Choose option 3 and select the step to resume from
 ```
 
 ### System Compatibility Check Only
 ```bash
-sudo ./install_erpnext.sh
+sudo ./install_frappe.sh
 # Choose option 4 to test system requirements
 ```
 
@@ -183,7 +183,7 @@ The installer includes special optimizations for Orange Pi 5 Plus:
 1. **Installation fails on dependency installation:**
    ```bash
    sudo apt update && sudo apt upgrade
-   sudo ./install_erpnext.sh  # Resume from step 4
+   sudo ./install_frappe.sh  # Resume from step 4
    ```
 
 2. **Database connection issues:**

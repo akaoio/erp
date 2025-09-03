@@ -1,10 +1,10 @@
 #!/bin/sh
-# ERPNext Modular Installer
+# Frappe Framework Modular Installer
 # Cross-platform installer for Ubuntu/Debian, Raspberry Pi OS, and Armbian
 # Optimized for Orange Pi 5 Plus and other ARM64 systems
 # 
 # Author: Community Script
-# Usage: sudo ./install_erpnext.sh
+# Usage: sudo ./install_frappe.sh
 
 set -e
 
@@ -37,7 +37,7 @@ load_module() {
 display_header() {
     cat << 'EOF'
 ╔══════════════════════════════════════════════════════════════╗
-║                    ERPNext Installer                         ║
+║                   Frappe Installer                          ║
 ║          Cross-Platform Modular Installation Script         ║
 ╠══════════════════════════════════════════════════════════════╣
 ║  Supports: Ubuntu, Debian, Raspberry Pi OS, Armbian        ║
@@ -71,7 +71,7 @@ show_installation_options() {
 
 # Function to run full installation
 run_full_installation() {
-    echo "Starting full ERPNext installation..."
+    echo "Starting full Frappe installation..."
     
     installation_steps="
         os_detection
@@ -116,7 +116,7 @@ run_full_installation() {
     
     if [ -z "$failed_steps" ]; then
         echo "✓ All steps completed successfully!"
-        echo "ERPNext installation is ready"
+        echo "Frappe installation is ready"
         display_success_message
         return 0
     else
@@ -291,30 +291,30 @@ display_success_message() {
 ║                 Installation Completed!                     ║
 ╚══════════════════════════════════════════════════════════════╝
 
-ERPNext has been successfully installed on your system!
+Frappe Framework has been successfully installed on your system!
 
 🎉 What's Next:
 
-1. Start ERPNext Development Server:
-   sudo -u $ERPNEXT_USER $USER_HOME/start_erpnext.sh
+1. Start Frappe Development Server:
+   sudo -u $ERPNEXT_USER $USER_HOME/start_frappe.sh
 
-2. Access ERPNext:
+2. Access Frappe:
    Open your web browser and go to: http://localhost:8000
    Login: Administrator
-   Password: [check $USER_HOME/.erpnext_admin_credentials]
+   Password: [check $USER_HOME/.frappe_admin_credentials]
 
 3. For Production Setup:
    cd $BENCH_PATH && bench setup production $ERPNEXT_USER
 
 📁 Important Files:
-   • Database credentials: $USER_HOME/.erpnext_db_credentials
-   • Admin credentials: $USER_HOME/.erpnext_admin_credentials
-   • Backup script: $USER_HOME/backup_erpnext_db.sh
-   • Management scripts: $USER_HOME/{start,stop,status}_erpnext.sh
+   • Database credentials: $USER_HOME/.frappe_db_credentials
+   • Admin credentials: $USER_HOME/.frappe_admin_credentials
+   • Backup script: $USER_HOME/backup_frappe_db.sh
+   • Management scripts: $USER_HOME/{start,stop,status}_frappe.sh
 
 🔧 Useful Commands:
-   • Check status: sudo -u $ERPNEXT_USER $USER_HOME/status_erpnext.sh
-   • Backup database: sudo -u $ERPNEXT_USER $USER_HOME/backup_erpnext_db.sh
+   • Check status: sudo -u $ERPNEXT_USER $USER_HOME/status_frappe.sh
+   • Backup database: sudo -u $ERPNEXT_USER $USER_HOME/backup_frappe_db.sh
    • Access bench: sudo -u $ERPNEXT_USER -i
 
 For support and documentation, visit: https://frappeframework.com/docs

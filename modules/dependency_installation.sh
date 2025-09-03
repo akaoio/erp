@@ -434,21 +434,37 @@ install_nginx() {
 install_frappe_bench() {
     echo "=== Installing Frappe Bench ==="
     
-    # Upgrade pip first
-    echo "Upgrading pip..."
-    if python3 -m pip install --upgrade pip; then
-        echo "✓ pip upgraded"
+    # Check if system has externally-managed Python environment (PEP 668)
+    if [ -f "/usr/lib/python3.11/EXTERNALLY-MANAGED" ] || [ -f "/usr/lib/python*/EXTERNALLY-MANAGED" ]; then
+        echo "Detected externally-managed Python environment (PEP 668)"
+        echo "Using alternative installation method..."
+        
+        # Try installing with --break-system-packages flag
+        echo "Installing frappe-bench with --break-system-packages..."
+        if python3 -m pip install --break-system-packages frappe-bench; then
+            echo "✓ frappe-bench installed successfully"
+        else
+            echo "Error: Failed to install frappe-bench with --break-system-packages"
+            return 1
+        fi
     else
-        echo "Warning: Failed to upgrade pip"
-    fi
-    
-    # Install frappe-bench
-    echo "Installing frappe-bench..."
-    if python3 -m pip install frappe-bench; then
-        echo "✓ frappe-bench installed successfully"
-    else
-        echo "Error: Failed to install frappe-bench"
-        return 1
+        # Standard installation for older systems
+        # Upgrade pip first
+        echo "Upgrading pip..."
+        if python3 -m pip install --upgrade pip; then
+            echo "✓ pip upgraded"
+        else
+            echo "Warning: Failed to upgrade pip"
+        fi
+        
+        # Install frappe-bench
+        echo "Installing frappe-bench..."
+        if python3 -m pip install frappe-bench; then
+            echo "✓ frappe-bench installed successfully"
+        else
+            echo "Error: Failed to install frappe-bench"
+            return 1
+        fi
     fi
     
     # Verify bench installation
